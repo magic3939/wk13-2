@@ -1,0 +1,2659 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Little Pronunciation Studio</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+:root {
+  --purple: #9278d5;
+  --pink: #ed8da9;
+  --mint: #55b49c;
+  --yellow: #ffda76;
+  --blue: #79b8e8;
+  --ink: #514661;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  color: var(--ink);
+  font-family: "Comic Sans MS", "Trebuchet MS", sans-serif;
+  background: linear-gradient(
+    135deg, #fce7ef, #eee8ff, #e0f7ef
+  );
+}
+
+button {
+  font-family: inherit;
+  font-weight: bold;
+  cursor: pointer;
+  border: none;
+  transition: transform .15s, opacity .15s;
+  touch-action: manipulation;
+}
+
+button:hover:not(:disabled) {
+  transform: translateY(-2px);
+}
+
+button:active:not(:disabled) {
+  transform: scale(.97);
+}
+
+button:disabled {
+  opacity: .4;
+  cursor: not-allowed;
+}
+
+button:focus-visible {
+  outline: 4px solid #ffc94e;
+  outline-offset: 3px;
+}
+
+.app {
+  max-width: 920px;
+  margin: auto;
+  padding: 22px;
+}
+
+header {
+  text-align: center;
+  margin-bottom: 22px;
+}
+
+header h1 {
+  font-size: clamp(25px, 5vw, 38px);
+  color: #8063c1;
+  margin: 8px 0;
+}
+
+header p {
+  font-size: 18px;
+  margin: 10px 0;
+}
+
+.tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 22px;
+}
+
+.tab {
+  background: white;
+  color: #8973b7;
+  border-radius: 22px;
+  padding: 17px 10px;
+  font-size: 20px;
+  border: 3px solid transparent;
+}
+
+.tab small {
+  display: block;
+  font-size: 13px;
+  margin-top: 5px;
+}
+
+.tab.active {
+  background: var(--purple);
+  color: white;
+}
+
+.progress-info {
+  display: flex;
+  justify-content: space-between;
+  font-weight: bold;
+  font-size: 18px;
+  margin-bottom: 9px;
+}
+
+.progress-track {
+  height: 16px;
+  border-radius: 20px;
+  background: #ffffffb0;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(
+    90deg, #f3aac7, #a28be4
+  );
+  border-radius: 20px;
+  transition: width .4s;
+}
+
+.menu {
+  display: flex;
+  gap: 8px;
+  margin: 18px 0;
+  flex-wrap: wrap;
+}
+
+.menu-button {
+  flex: 1;
+  min-width: 45px;
+  min-height: 55px;
+  background: white;
+  border-radius: 16px;
+  border: 3px solid transparent;
+  font-size: 24px;
+  position: relative;
+}
+
+.menu-button.active {
+  background: #f4edff;
+  border-color: var(--purple);
+}
+
+.menu-button.done::after {
+  content: "⭐";
+  position: absolute;
+  right: -3px;
+  top: -9px;
+  font-size: 16px;
+}
+
+.card {
+  background: white;
+  border-radius: 30px;
+  padding: 24px;
+  box-shadow: 0 8px 0 #d9cdeb66;
+}
+
+.word-header {
+  text-align: center;
+}
+
+.picture {
+  width: 175px;
+  height: 155px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #fff5d9;
+  border-radius: 36px;
+  margin: 0 auto 14px;
+  font-size: 100px;
+}
+
+.big-word {
+  font-size: clamp(42px, 9vw, 70px);
+  font-weight: bold;
+  margin: 5px 0;
+}
+
+.syllables {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 15px 0 8px;
+}
+
+.syllable {
+  font-size: 27px;
+  background: #eee8fc;
+  border-radius: 17px;
+  padding: 9px 15px;
+}
+
+.syllable.stress {
+  background: #ffe39a;
+  color: #9b681d;
+  font-size: 34px;
+  font-weight: bold;
+}
+
+.caption {
+  color: #897e9a;
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.step {
+  margin-top: 18px;
+  padding: 22px;
+  border-radius: 24px;
+}
+
+.step h2 {
+  font-size: 24px;
+  margin: 0 0 10px;
+}
+
+.step p {
+  font-size: 18px;
+  line-height: 1.5;
+  margin: 8px 0 16px;
+}
+
+.lavender-bg {
+  background: #f0ebff;
+}
+
+.pink-bg {
+  background: #fff0f4;
+}
+
+.mint-bg {
+  background: #eaf9f3;
+}
+
+.yellow-bg {
+  background: #fff6df;
+}
+
+.blue-bg {
+  background: #eaf5ff;
+}
+
+.buttons {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.btn {
+  color: white;
+  padding: 14px 19px;
+  border-radius: 17px;
+  min-height: 54px;
+  font-size: 17px;
+  box-shadow: 0 4px 0 #00000010;
+}
+
+.purple {
+  background: var(--purple);
+}
+
+.pink {
+  background: var(--pink);
+}
+
+.mint {
+  background: #419f88;
+}
+
+.yellow {
+  background: var(--yellow);
+  color: #79591e;
+}
+
+.blue {
+  background: #65a7dc;
+}
+
+.gray {
+  background: #eae6f0;
+  color: #615870;
+}
+
+.red {
+  background: #e66a7e;
+}
+
+.status {
+  min-height: 25px;
+  margin-top: 12px;
+  font-size: 16px;
+  font-weight: bold;
+}
+
+.recording {
+  color: #d64b65;
+  animation: pulse 1s infinite;
+}
+
+@keyframes pulse {
+  50% { opacity: .4; }
+}
+
+.hint {
+  background: white;
+  border: 2px dashed #e5bd64;
+  border-radius: 18px;
+  padding: 17px;
+  margin: 15px 0;
+  font-size: 19px;
+  line-height: 1.6;
+}
+
+.hint strong {
+  color: #aa7625;
+}
+
+.compare-grid,
+.pair-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 15px;
+}
+
+.audio-box {
+  background: white;
+  padding: 16px;
+  border-radius: 18px;
+  text-align: center;
+}
+
+.audio-box h3 {
+  font-size: 18px;
+  margin: 0 0 12px;
+}
+
+.audio-box button {
+  width: 100%;
+}
+
+.self-check {
+  background: white;
+  border-radius: 18px;
+  padding: 16px;
+  margin-top: 16px;
+}
+
+.check-option {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 17px;
+  padding: 10px 0;
+}
+
+.check-option input {
+  width: 24px;
+  height: 24px;
+  accent-color: var(--mint);
+}
+
+.navigation {
+  display: flex;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+.navigation button {
+  flex: 1;
+}
+
+.reward {
+  background: #fff8de;
+  border-radius: 22px;
+  text-align: center;
+  padding: 20px;
+  margin-top: 18px;
+}
+
+.reward-stars {
+  font-size: 42px;
+}
+
+.pair-card {
+  padding: 20px 12px;
+  border-radius: 24px;
+  text-align: center;
+  background: #fcebf3;
+}
+
+.pair-card:nth-child(2) {
+  background: #e8f4ff;
+}
+
+.pair-picture {
+  font-size: 75px;
+  min-height: 95px;
+}
+
+.pair-word {
+  font-size: clamp(30px, 6vw, 51px);
+  font-weight: bold;
+  margin: 5px 0;
+}
+
+.sound-label {
+  display: inline-block;
+  padding: 7px 15px;
+  border-radius: 15px;
+  background: white;
+  color: #8063c1;
+  font-size: 21px;
+  margin: 8px 0 14px;
+}
+
+.highlight-a {
+  color: #ce5682;
+}
+
+.highlight-b {
+  color: #387dbb;
+}
+
+.sound-tip {
+  font-size: 17px;
+  line-height: 1.5;
+  min-height: 50px;
+}
+
+.quiz-area {
+  text-align: center;
+}
+
+.quiz-options {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  margin-top: 18px;
+}
+
+.quiz-option {
+  background: white;
+  color: var(--ink);
+  border: 3px solid #d9c9f4;
+  border-radius: 22px;
+  padding: 20px 8px;
+  font-size: clamp(25px, 5vw, 39px);
+}
+
+.quiz-option.correct {
+  background: #d6f5df;
+  border-color: #66ba87;
+}
+
+.quiz-option.wrong {
+  background: #fff0f1;
+  border-color: #e99aa5;
+}
+
+.quiz-feedback {
+  font-size: 22px;
+  font-weight: bold;
+  min-height: 36px;
+  margin-top: 16px;
+}
+
+.quiz-dots {
+  font-size: 25px;
+  letter-spacing: 5px;
+  margin: 12px 0;
+}
+
+.record-card {
+  background: white;
+  border-radius: 20px;
+  padding: 17px;
+  margin-top: 12px;
+}
+
+.record-card h3 {
+  font-size: 30px;
+  text-align: center;
+  margin: 0 0 15px;
+}
+
+.record-card .buttons {
+  justify-content: center;
+}
+
+.record-card .status {
+  text-align: center;
+}
+
+.finish-card {
+  text-align: center;
+  padding: 35px 20px;
+}
+
+.finish-card h2 {
+  font-size: 35px;
+  color: #8063c1;
+}
+
+.trophy {
+  font-size: 100px;
+}
+
+.finish-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin: 22px 0;
+}
+
+.finish-item {
+  background: #f5efff;
+  border-radius: 18px;
+  padding: 15px 6px;
+  font-size: 18px;
+}
+
+.finish-item span {
+  display: block;
+  font-size: 32px;
+}
+
+.teacher-box {
+  margin-top: 22px;
+  background: #ffffffaa;
+  border-radius: 18px;
+  padding: 14px;
+  font-family: "Trebuchet MS", sans-serif;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.teacher-box summary {
+  cursor: pointer;
+  font-weight: bold;
+}
+
+.notice {
+  text-align: center;
+  font-size: 13px;
+  color: #81758e;
+  line-height: 1.7;
+  padding: 18px 6px;
+}
+
+.error {
+  background: #fff0f0;
+  color: #a33a50;
+  padding: 14px;
+  border-radius: 14px;
+  margin: 15px 0;
+}
+
+.hidden {
+  display: none !important;
+}
+
+.confetti {
+  position: fixed;
+  top: -35px;
+  z-index: 100;
+  pointer-events: none;
+  animation: fall 2s linear forwards;
+}
+
+@keyframes fall {
+  to {
+    transform: translateY(110vh) rotate(360deg);
+    opacity: 0;
+  }
+}
+
+@media(max-width: 600px) {
+  .app {
+    padding: 12px;
+  }
+
+  .card, .step {
+    padding: 15px;
+  }
+
+  .tab {
+    font-size: 16px;
+  }
+
+  .menu {
+    gap: 5px;
+  }
+
+  .menu-button {
+    font-size: 20px;
+    min-width: 30px;
+  }
+
+  .btn {
+    font-size: 15px;
+    padding: 12px;
+  }
+
+  .buttons .btn {
+    flex: 1;
+  }
+
+  .pair-picture {
+    font-size: 60px;
+  }
+
+  .pair-grid {
+    gap: 8px;
+  }
+
+  .pair-card {
+    padding: 15px 8px;
+  }
+
+  .sound-tip {
+    font-size: 14px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+  <header>
+    <h1>🎙️ My Little Pronunciation Studio</h1>
+    <p>Listen · Say · Check · Try again!</p>
+  </header>
+
+  <div class="tabs">
+
+    <button id="tabWords" class="tab active"
+      onclick="switchPart(1)">
+      🌈 Part 1
+      <small>Word Practice</small>
+    </button>
+
+    <button id="tabPairs" class="tab"
+      onclick="switchPart(2)">
+      👯 Part 2
+      <small>Sound Twins!</small>
+    </button>
+
+  </div>
+
+  <div class="progress-info">
+    <span id="progressText"></span>
+    <span id="starCount"></span>
+  </div>
+
+  <div class="progress-track">
+    <div class="progress-fill" id="progressFill"></div>
+  </div>
+
+  <div id="menu" class="menu"></div>
+
+  <div id="errorMessage" class="error hidden"
+    role="alert"></div>
+
+  <main id="content"></main>
+
+  <details class="teacher-box">
+    <summary>⚙️ Teacher Settings</summary>
+
+    <p>
+      Two optional sound pairs contain English swear words.
+      Please supervise these activities.
+    </p>
+
+    <label>
+      <input type="checkbox" id="adultPairs"
+        onchange="toggleAdultPairs(this.checked)">
+      Enable bitch / beach and sheet / shit
+    </label>
+
+    <p>
+      Voice: American English preferred.<br>
+      Stars reward practice, not pronunciation accuracy.
+    </p>
+
+    <button class="btn gray" onclick="resetAll()">
+      🔄 Reset all practice
+    </button>
+
+  </details>
+
+  <div class="notice">
+    Microphone permission is required.<br>
+    Recordings are stored temporarily in this page.<br>
+    Reloading the page clears all recordings and progress.
+  </div>
+
+</div>
+
+<script>
+
+// ========================================
+// PART 1: WORD PRONUNCIATION
+// ========================================
+
+const words = [
+  {
+    word: "camera",
+    emoji: "📷",
+    parts: ["CAM", "er", "a"],
+    stress: 0,
+    hint: "Make CAM strong. Keep the other sounds short and soft."
+  },
+  {
+    word: "rocket",
+    emoji: "🚀",
+    parts: ["ROCK", "et"],
+    stress: 0,
+    hint: "Round your lips a little for R. Do not let your tongue touch the roof of your mouth."
+  },
+  {
+    word: "banana",
+    emoji: "🍌",
+    parts: ["ba", "NA", "na"],
+    stress: 1,
+    hint: "Make the middle part strong. Clap louder on the second part."
+  },
+  {
+    word: "chocolate",
+    emoji: "🍫",
+    parts: ["CHOC", "late"],
+    stress: 0,
+    hint: "Say it in two beats. Make the first part strong and the last part short and soft."
+  },
+  {
+    word: "piano",
+    emoji: "🎹",
+    parts: ["pi", "A", "no"],
+    stress: 1,
+    hint: "Say it in three beats. Make the middle part strong."
+  },
+  {
+    word: "salmon",
+    emoji: "🐟",
+    parts: ["SAL", "mon"],
+    stress: 0,
+    hint: "The letter L is silent. Do not make an L sound."
+  },
+  {
+    word: "orange",
+    emoji: "🍊",
+    parts: ["OR", "ange"],
+    stress: 0,
+    hint: "Make the first part strong. Finish with the same sound as the beginning of jump."
+  },
+  {
+    word: "vitamin",
+    emoji: "💊",
+    parts: ["VI", "ta", "min"],
+    stress: 0,
+    hint: "Touch your bottom lip gently with your top teeth. Make a buzzing V sound."
+  },
+  {
+    word: "robot",
+    emoji: "🤖",
+    parts: ["RO", "bot"],
+    stress: 0,
+    hint: "Round your lips for R. Make the first part strong and finish with a T sound."
+  }
+];
+
+// ========================================
+// PART 2: SOUND TWINS
+// ========================================
+
+const pairs = [
+  {
+    id: "bitch-beach",
+    adult: true,
+    title: "Short I or Long E?",
+    a: {
+      word: "bitch",
+      display: 'b<span class="highlight-a">i</span>tch',
+      emoji: "🔤",
+      sound: "/ɪ/",
+      tip: "Relax your lips and keep the vowel short."
+    },
+    b: {
+      word: "beach",
+      display: 'b<span class="highlight-b">ea</span>ch',
+      emoji: "🏖️",
+      sound: "/iː/",
+      tip: "Smile a little and lift your tongue higher."
+    },
+    hint: "Listen to the middle sounds. The first vowel is relaxed and short. The second vowel is higher and usually longer."
+  },
+  {
+    id: "sheet-shit",
+    adult: true,
+    title: "Long E or Short I?",
+    a: {
+      word: "sheet",
+      display: 'sh<span class="highlight-a">ee</span>t',
+      emoji: "📄",
+      sound: "/iː/",
+      tip: "Smile a little and lift your tongue higher."
+    },
+    b: {
+      word: "shit",
+      display: 'sh<span class="highlight-b">i</span>t',
+      emoji: "🔤",
+      sound: "/ɪ/",
+      tip: "Relax your lips and keep the vowel short."
+    },
+    hint: "Keep the SH and T sounds the same. Change only the middle vowel."
+  },
+  {
+    id: "sheep-ship",
+    adult: false,
+    title: "Sheep or Ship?",
+    a: {
+      word: "sheep",
+      display: 'sh<span class="highlight-a">ee</span>p',
+      emoji: "🐑",
+      sound: "/iː/",
+      tip: "Smile a little. Lift your tongue high."
+    },
+    b: {
+      word: "ship",
+      display: 'sh<span class="highlight-b">i</span>p',
+      emoji: "🚢",
+      sound: "/ɪ/",
+      tip: "Relax your mouth. Make a short vowel."
+    },
+    hint: "A sheep is an animal. A ship goes on the water. Listen carefully to the middle sound."
+  },
+  {
+    id: "fan-van",
+    adult: false,
+    title: "Air or Buzz?",
+    a: {
+      word: "fan",
+      display: '<span class="highlight-a">f</span>an',
+      emoji: "🪭",
+      sound: "/f/",
+      tip: "Top teeth on bottom lip. Blow air."
+    },
+    b: {
+      word: "van",
+      display: '<span class="highlight-b">v</span>an',
+      emoji: "🚐",
+      sound: "/v/",
+      tip: "Same mouth shape. Make a buzzing sound."
+    },
+    hint: "Touch your throat. For F, there is no buzz. For V, feel the buzz in your throat."
+  },
+  {
+    id: "rice-ice",
+    adult: false,
+    title: "R or No R?",
+    a: {
+      word: "rice",
+      display: '<span class="highlight-a">r</span>ice',
+      emoji: "🍚",
+      sound: "/r/",
+      tip: "Round your lips a little. Start with R."
+    },
+    b: {
+      word: "ice",
+      display: '<span class="highlight-b">i</span>ce',
+      emoji: "🧊",
+      sound: "/aɪ/",
+      tip: "Start with the vowel. No R sound."
+    },
+    hint: "Rice starts with R. Ice starts with a vowel. Listen to the very first sound."
+  }
+];
+
+// ========================================
+// STATE
+// ========================================
+
+const $ = id => document.getElementById(id);
+
+function makeWordState() {
+  return words.map(() => ({
+    first: null,
+    second: null,
+    completed: false,
+    checks: [false, false, false]
+  }));
+}
+
+function makePairState() {
+  return pairs.map(() => ({
+    aFirst: null,
+    aSecond: null,
+    bFirst: null,
+    bSecond: null,
+    completed: false,
+    quizTarget: null,
+    quizCorrect: 0,
+    quizPassed: false,
+    quizFeedback: "",
+    quizChoice: null,
+    quizAnswered: false,
+    checks: [false, false, false]
+  }));
+}
+
+let wordStates = makeWordState();
+let pairStates = makePairState();
+
+let part = 1;
+let wordIndex = 0;
+let pairIndex = 2;
+let allowAdult = false;
+let finished = false;
+
+let recorder = null;
+let microphone = null;
+let activeRecording = null;
+let requestingMic = false;
+let savingRecording = false;
+let recordingTimer = null;
+let countdownTimer = null;
+
+let audio = null;
+let playbackVersion = 0;
+let voices = [];
+
+function busy() {
+  return Boolean(
+    activeRecording ||
+    requestingMic ||
+    savingRecording
+  );
+}
+
+function currentState() {
+  return part === 1
+    ? wordStates[wordIndex]
+    : pairStates[pairIndex];
+}
+
+function visiblePairs() {
+  return pairs
+    .map((p, i) => ({ ...p, index: i }))
+    .filter(p => allowAdult || !p.adult);
+}
+
+// ========================================
+// SPEECH SYNTHESIS
+// ========================================
+
+function loadVoices() {
+  if ("speechSynthesis" in window) {
+    voices = speechSynthesis.getVoices();
+  }
+}
+
+loadVoices();
+
+if ("speechSynthesis" in window) {
+  speechSynthesis.addEventListener(
+    "voiceschanged", loadVoices
+  );
+}
+
+function englishVoice() {
+  return voices.find(v =>
+    v.lang === "en-US" &&
+    /Samantha|Google US English|Aria|Jenny/i.test(v.name)
+  )
+  || voices.find(v => v.lang === "en-US")
+  || voices.find(v => v.lang.startsWith("en"))
+  || null;
+}
+
+function stopPlayback() {
+  playbackVersion++;
+
+  if ("speechSynthesis" in window) {
+    speechSynthesis.cancel();
+  }
+
+  if (audio) {
+    audio.pause();
+    audio = null;
+  }
+}
+
+function speak(text, rate = .85, onEnd = null) {
+  if (busy()) return;
+
+  if (!("speechSynthesis" in window)) {
+    showError("Speech playback is unavailable.");
+    return;
+  }
+
+  stopPlayback();
+
+  const version = playbackVersion;
+  const utterance = new SpeechSynthesisUtterance(text);
+
+  utterance.lang = "en-US";
+  utterance.rate = rate;
+  utterance.pitch = 1;
+
+  const voice = englishVoice();
+
+  if (voice) utterance.voice = voice;
+
+  utterance.onend = () => {
+    if (version === playbackVersion && onEnd) {
+      onEnd();
+    }
+  };
+
+  utterance.onerror = e => {
+    if (
+      e.error !== "canceled" &&
+      e.error !== "interrupted"
+    ) {
+      showError("English voice is unavailable.");
+    }
+  };
+
+  speechSynthesis.speak(utterance);
+}
+
+function speakWord(rate = .85) {
+  speak(words[wordIndex].word, rate);
+}
+
+function speakPair(side, rate = .85) {
+  speak(pairs[pairIndex][side].word, rate);
+}
+
+function speakBothWords() {
+  const pair = pairs[pairIndex];
+
+  speak(pair.a.word, .8, () => {
+    const version = playbackVersion;
+
+    setTimeout(() => {
+      if (version === playbackVersion && !busy()) {
+        speak(pair.b.word, .8);
+      }
+    }, 650);
+  });
+}
+
+function speakHint() {
+  const hint = part === 1
+    ? words[wordIndex].hint
+    : pairs[pairIndex].hint;
+
+  speak(hint, .82);
+}
+
+// ========================================
+// RECORDING
+// ========================================
+
+function releaseMicrophone() {
+  if (microphone) {
+    microphone.getTracks().forEach(t => t.stop());
+    microphone = null;
+  }
+}
+
+function clearTimers() {
+  clearTimeout(recordingTimer);
+  clearInterval(countdownTimer);
+}
+
+async function startRecording(key) {
+  if (busy()) return;
+
+  const state = currentState();
+
+  if (
+    key === "second" && !state.first ||
+    key === "aSecond" && !state.aFirst ||
+    key === "bSecond" && !state.bFirst
+  ) return;
+
+  clearError();
+  stopPlayback();
+
+  if (
+    !navigator.mediaDevices ||
+    !navigator.mediaDevices.getUserMedia ||
+    !window.MediaRecorder
+  ) {
+    showError(
+      "Recording is unavailable. Use a supported browser with microphone access, localhost, or HTTPS."
+    );
+    return;
+  }
+
+  requestingMic = true;
+  render();
+
+  try {
+    microphone =
+      await navigator.mediaDevices.getUserMedia({
+        audio: true
+      });
+
+    const localRecorder = new MediaRecorder(microphone);
+    recorder = localRecorder;
+
+    const chunks = [];
+    let failed = false;
+
+    localRecorder.ondataavailable = e => {
+      if (e.data.size > 0) chunks.push(e.data);
+    };
+
+    localRecorder.onerror = () => {
+      failed = true;
+      clearTimers();
+      releaseMicrophone();
+
+      recorder = null;
+      activeRecording = null;
+      requestingMic = false;
+      savingRecording = false;
+
+      render();
+      showError("Recording failed. Please try again.");
+    };
+
+    localRecorder.onstop = () => {
+      if (failed) return;
+
+      clearTimers();
+
+      if (chunks.length) {
+        const blob = new Blob(chunks, {
+          type: localRecorder.mimeType || chunks[0].type
+        });
+
+        if (state[key]) {
+          URL.revokeObjectURL(state[key]);
+        }
+
+        state[key] = URL.createObjectURL(blob);
+
+        const retryKey = {
+          first: "second",
+          aFirst: "aSecond",
+          bFirst: "bSecond"
+        }[key];
+
+        if (retryKey && state[retryKey]) {
+          URL.revokeObjectURL(state[retryKey]);
+          state[retryKey] = null;
+        }
+
+        state.completed = false;
+      }
+
+      releaseMicrophone();
+
+      recorder = null;
+      activeRecording = null;
+      requestingMic = false;
+      savingRecording = false;
+
+      render();
+
+      if (!chunks.length) {
+        showError("No audio was recorded. Try again.");
+      }
+    };
+
+    localRecorder.start();
+
+    activeRecording = key;
+    requestingMic = false;
+
+    render();
+
+    let seconds = 6;
+
+    function updateCountdown() {
+      const status = $("status-" + key);
+
+      if (status) {
+        status.textContent =
+          "🔴 Recording... " + seconds + "s";
+      }
+    }
+
+    updateCountdown();
+
+    countdownTimer = setInterval(() => {
+      seconds = Math.max(0, seconds - 1);
+      updateCountdown();
+    }, 1000);
+
+    recordingTimer = setTimeout(
+      stopRecording, 6000
+    );
+
+  } catch (error) {
+    releaseMicrophone();
+
+    recorder = null;
+    activeRecording = null;
+    requestingMic = false;
+    savingRecording = false;
+
+    render();
+
+    showError(
+      "Please allow microphone access and try again."
+    );
+  }
+}
+
+function stopRecording() {
+  if (!recorder || recorder.state !== "recording") {
+    return;
+  }
+
+  clearTimers();
+  savingRecording = true;
+
+  recorder.stop();
+  render();
+}
+
+// ========================================
+// AUDIO PLAYBACK
+// ========================================
+
+function playAudio(url, onEnd = null) {
+  if (!url || busy()) return;
+
+  stopPlayback();
+
+  const version = playbackVersion;
+  const player = new Audio(url);
+
+  audio = player;
+
+  player.onended = () => {
+    if (version !== playbackVersion) return;
+
+    audio = null;
+
+    if (onEnd) onEnd();
+  };
+
+  player.onerror = () => {
+    showError("Unable to play this recording.");
+  };
+
+  player.play().catch(() => {
+    showError("Tap the play button again.");
+  });
+}
+
+function playRecording(key) {
+  playAudio(currentState()[key]);
+}
+
+function compareRecordings(first, second) {
+  const state = currentState();
+
+  if (!state[first] || !state[second]) return;
+
+  const secondUrl = state[second];
+
+  playAudio(state[first], () => {
+    const version = playbackVersion;
+
+    setTimeout(() => {
+      if (version === playbackVersion && !busy()) {
+        playAudio(secondUrl);
+      }
+    }, 650);
+  });
+}
+
+function compareModel(side = null) {
+  const state = currentState();
+
+  const word = part === 1
+    ? words[wordIndex].word
+    : pairs[pairIndex][side].word;
+
+  const key = part === 1
+    ? "first"
+    : side + "First";
+
+  if (!state[key]) return;
+
+  const url = state[key];
+
+  speak(word, .85, () => {
+    const version = playbackVersion;
+
+    setTimeout(() => {
+      if (version === playbackVersion && !busy()) {
+        playAudio(url);
+      }
+    }, 650);
+  });
+}
+
+// ========================================
+// UI HELPERS
+// ========================================
+
+function disabled(condition) {
+  return condition ? "disabled" : "";
+}
+
+function btn(label, color, action, blocked = false) {
+  return `
+    <button class="btn ${color}"
+      onclick="${action}"
+      ${disabled(blocked)}>
+      ${label}
+    </button>
+  `;
+}
+
+function showError(message) {
+  $("errorMessage").textContent = message;
+  $("errorMessage").classList.remove("hidden");
+}
+
+function clearError() {
+  $("errorMessage").classList.add("hidden");
+}
+
+function recordingControls(key, label, prerequisite = true) {
+  const state = currentState();
+  const recording = activeRecording === key;
+
+  let status = state[key]
+    ? "🌟 Recording is ready!"
+    : prerequisite
+      ? "Ready?"
+      : "Make your first recording first!";
+
+  if (recording) {
+    status = savingRecording
+      ? "Saving..."
+      : "🔴 Recording...";
+  }
+
+  if (requestingMic) {
+    status = "Waiting for microphone...";
+  }
+
+  return `
+    <div class="buttons">
+
+      ${btn(
+        "🎙️ " + label,
+        "pink",
+        `startRecording('${key}')`,
+        busy() || !prerequisite
+      )}
+
+      ${btn(
+        "⏹ Stop",
+        "red",
+        "stopRecording()",
+        !recording || savingRecording
+      )}
+
+      ${btn(
+        "▶ My voice",
+        "mint",
+        `playRecording('${key}')`,
+        busy() || !state[key]
+      )}
+
+    </div>
+
+    <div id="status-${key}"
+      class="status ${recording ? "recording" : ""}"
+      aria-live="polite">
+      ${status}
+    </div>
+  `;
+}
+
+function checkList() {
+  const state = currentState();
+
+  const labels = [
+    "👄 Make the right sounds.",
+    "👏 Make the strong part stronger.",
+    "🐢 Say it smoothly."
+  ];
+
+  return `
+    <div class="self-check">
+
+      <strong>What can I do better?</strong>
+
+      ${labels.map((label, i) => `
+        <label class="check-option">
+          <input type="checkbox"
+            ${state.checks[i] ? "checked" : ""}
+            onchange="setCheck(${i}, this.checked)"
+            ${disabled(busy())}>
+          ${label}
+        </label>
+      `).join("")}
+
+    </div>
+  `;
+}
+
+function setCheck(index, checked) {
+  currentState().checks[index] = checked;
+}
+
+function reward() {
+  return currentState().completed ? `
+    <div class="reward">
+      <div class="reward-stars">⭐ ⭐ ⭐</div>
+      <h2>Great job!</h2>
+      <p>You listened, practiced, and tried again!</p>
+    </div>
+  ` : "";
+}
+
+function navigation() {
+  const list = visiblePairs();
+
+  const first = part === 1
+    ? wordIndex === 0
+    : pairIndex === list[0].index;
+
+  const last = part === 1
+    ? wordIndex === words.length - 1
+    : pairIndex === list[list.length - 1].index;
+
+  return `
+    <div class="navigation">
+
+      ${btn(
+        "← Back",
+        "gray",
+        "goPrevious()",
+        busy() || first
+      )}
+
+      ${btn(
+        last ? "Finish 🏆" : "Next →",
+        "purple",
+        "goNext()",
+        busy()
+      )}
+
+    </div>
+  `;
+}
+
+// ========================================
+// PART 1 RENDERING
+// ========================================
+
+function renderWord() {
+  const w = words[wordIndex];
+  const s = wordStates[wordIndex];
+
+  $("content").innerHTML = `
+    <section class="card">
+
+      <div class="word-header">
+
+        <div class="picture">${w.emoji}</div>
+
+        <h2 class="big-word">${w.word}</h2>
+
+        <div class="syllables">
+
+          ${w.parts.map((p, i) => `
+            <span class="syllable
+              ${i === w.stress ? "stress" : ""}">
+              ${p}
+            </span>
+          `).join("")}
+
+        </div>
+
+        <div class="caption">
+          ☀️ Make the yellow part stronger!
+        </div>
+
+      </div>
+
+      <section class="step lavender-bg">
+
+        <h2>👂 1. Listen!</h2>
+
+        <p>Listen carefully.</p>
+
+        <div class="buttons">
+
+          ${btn(
+            "🔊 Listen",
+            "purple",
+            "speakWord(.9)",
+            busy()
+          )}
+
+          ${btn(
+            "🐢 Slow",
+            "purple",
+            "speakWord(.65)",
+            busy()
+          )}
+
+        </div>
+
+      </section>
+
+      <section class="step pink-bg">
+
+        <h2>🎤 2. Your turn!</h2>
+
+        <p>Say the word. Record your voice!</p>
+
+        ${recordingControls("first", "Record")}
+
+      </section>
+
+      <section class="step mint-bg">
+
+        <h2>🎧 3. Listen and compare!</h2>
+
+        <div class="compare-grid">
+
+          <div class="audio-box">
+
+            <h3>🌟 Model voice</h3>
+
+            ${btn(
+              "🔊 Listen",
+              "purple",
+              "speakWord(.85)",
+              busy()
+            )}
+
+          </div>
+
+          <div class="audio-box">
+
+            <h3>😊 My voice</h3>
+
+            ${btn(
+              "▶ Listen",
+              "mint",
+              "playRecording('first')",
+              busy() || !s.first
+            )}
+
+          </div>
+
+        </div>
+
+        <div style="margin-top:12px">
+
+          ${btn(
+            "🎧 Compare model and me",
+            "purple",
+            "compareModel()",
+            busy() || !s.first
+          )}
+
+        </div>
+
+        <div class="hint">
+
+          <strong>💡 Pronunciation tip</strong>
+
+          <div>${w.hint}</div>
+
+          <div style="margin-top:12px">
+
+            ${btn(
+              "🔊 Hear the tip",
+              "gray",
+              "speakHint()",
+              busy()
+            )}
+
+          </div>
+
+        </div>
+
+        ${checkList()}
+
+      </section>
+
+      <section class="step yellow-bg">
+
+        <h2>💪 4. Try again!</h2>
+
+        <p>Listen one more time and say it again.</p>
+
+        ${btn(
+          "🔊 Listen again",
+          "purple",
+          "speakWord(.8)",
+          busy()
+        )}
+
+        <div style="margin-top:14px">
+
+          ${recordingControls(
+            "second", "Try again", !!s.first
+          )}
+
+        </div>
+
+        <div class="compare-grid"
+          style="margin-top:15px">
+
+          <div class="audio-box">
+
+            <h3>🌱 My first try</h3>
+
+            ${btn(
+              "▶ Before",
+              "gray",
+              "playRecording('first')",
+              busy() || !s.first
+            )}
+
+          </div>
+
+          <div class="audio-box">
+
+            <h3>🌷 My second try</h3>
+
+            ${btn(
+              "▶ After",
+              "mint",
+              "playRecording('second')",
+              busy() || !s.second
+            )}
+
+          </div>
+
+        </div>
+
+        <div style="margin-top:14px">
+
+          ${btn(
+            "🎧 Compare both",
+            "purple",
+            "compareRecordings('first','second')",
+            busy() || !s.first || !s.second
+          )}
+
+        </div>
+
+      </section>
+
+      <section class="step mint-bg">
+
+        <h2>⭐ 5. How did I do?</h2>
+
+        <p>Are you happy with your new recording?</p>
+
+        <div class="buttons">
+
+          ${btn(
+            "😊 I did it!",
+            "mint",
+            "completeWord()",
+            busy() || !s.first ||
+            !s.second || s.completed
+          )}
+
+          ${btn(
+            "💪 One more try!",
+            "yellow",
+            "startRecording('second')",
+            busy() || !s.first
+          )}
+
+        </div>
+
+        ${reward()}
+
+      </section>
+
+      ${navigation()}
+
+    </section>
+  `;
+}
+
+// ========================================
+// PART 2 LISTENING QUIZ
+// ========================================
+
+function newQuiz() {
+  if (busy() || part !== 2 || finished) return;
+
+  const state = currentState();
+
+  if (state.quizPassed) {
+    state.quizCorrect = 0;
+    state.quizPassed = false;
+    state.completed = false;
+  }
+
+  state.quizTarget =
+    Math.random() < .5 ? "a" : "b";
+
+  state.quizFeedback = "";
+  state.quizChoice = null;
+  state.quizAnswered = false;
+
+  render();
+
+  speakPair(state.quizTarget, .85);
+}
+
+function repeatQuizSound() {
+  const state = currentState();
+
+  if (state.quizTarget) {
+    speakPair(state.quizTarget, .85);
+  }
+}
+
+function answerQuiz(choice) {
+  if (busy() || part !== 2 || finished) return;
+
+  const state = currentState();
+
+  if (
+    !state.quizTarget ||
+    state.quizAnswered ||
+    state.quizPassed
+  ) return;
+
+  state.quizChoice = choice;
+
+  if (choice === state.quizTarget) {
+    state.quizCorrect++;
+    state.quizAnswered = true;
+
+    state.quizFeedback = "🌟 Great listening!";
+
+    if (state.quizCorrect >= 3) {
+      state.quizPassed = true;
+      state.quizFeedback = "🏆 Amazing! 3 out of 3!";
+    }
+
+    render();
+    speak("Great job!", .9);
+
+  } else {
+    state.quizFeedback = "💛 Listen and try again!";
+    render();
+    speak("Listen again.", .85);
+  }
+}
+
+function quizOption(side) {
+  const pair = pairs[pairIndex];
+  const state = currentState();
+
+  let css = "";
+
+  if (state.quizChoice === side) {
+    css = side === state.quizTarget
+      ? "correct"
+      : "wrong";
+  }
+
+  return `
+    <button class="quiz-option ${css}"
+      onclick="answerQuiz('${side}')"
+      ${disabled(
+        busy() ||
+        !state.quizTarget ||
+        state.quizAnswered ||
+        state.quizPassed
+      )}>
+
+      <div style="font-size:45px">
+        ${pair[side].emoji}
+      </div>
+
+      ${pair[side].word}
+
+    </button>
+  `;
+}
+
+function renderQuiz() {
+  const state = currentState();
+
+  return `
+    <section class="step blue-bg quiz-area">
+
+      <h2>👂 2. Which word?</h2>
+
+      <p>Listen and choose the word you hear!</p>
+
+      <div class="quiz-dots">
+
+        ${Array.from({ length: 3 }, (_, i) =>
+          i < state.quizCorrect ? "⭐" : "⚪"
+        ).join(" ")}
+
+      </div>
+
+      <div class="buttons"
+        style="justify-content:center">
+
+        ${btn(
+          state.quizPassed
+            ? "🔄 Play again"
+            : !state.quizTarget
+              ? "🔊 Start"
+              : state.quizAnswered
+                ? "➡ Next sound"
+                : "🔊 Listen again",
+
+          "purple",
+
+          !state.quizTarget ||
+          state.quizAnswered ||
+          state.quizPassed
+            ? "newQuiz()"
+            : "repeatQuizSound()",
+
+          busy()
+        )}
+
+      </div>
+
+      <div class="quiz-options">
+
+        ${quizOption("a")}
+        ${quizOption("b")}
+
+      </div>
+
+      <div class="quiz-feedback"
+        aria-live="polite">
+        ${state.quizFeedback}
+      </div>
+
+    </section>
+  `;
+}
+
+// ========================================
+// PART 2 RECORDING CARDS
+// ========================================
+
+function pairRecordCard(side, retry = false) {
+  const pair = pairs[pairIndex];
+  const item = pair[side];
+  const state = currentState();
+
+  const first = side + "First";
+  const second = side + "Second";
+
+  const key = retry ? second : first;
+
+  return `
+    <div class="record-card">
+
+      <h3>
+        ${item.emoji}
+        ${item.display}
+      </h3>
+
+      <div class="buttons">
+
+        ${btn(
+          "🔊 Model",
+          "purple",
+          `speakPair('${side}',.85)`,
+          busy()
+        )}
+
+      </div>
+
+      <div style="margin-top:12px">
+
+        ${recordingControls(
+          key,
+          retry ? "Try again" : "Record",
+          retry ? !!state[first] : true
+        )}
+
+      </div>
+
+      ${retry ? `
+
+        <div class="compare-grid"
+          style="margin-top:14px">
+
+          <div class="audio-box">
+
+            <h3 style="font-size:17px">
+              🌱 Before
+            </h3>
+
+            ${btn(
+              "▶ Listen",
+              "gray",
+              `playRecording('${first}')`,
+              busy() || !state[first]
+            )}
+
+          </div>
+
+          <div class="audio-box">
+
+            <h3 style="font-size:17px">
+              🌷 After
+            </h3>
+
+            ${btn(
+              "▶ Listen",
+              "mint",
+              `playRecording('${second}')`,
+              busy() || !state[second]
+            )}
+
+          </div>
+
+        </div>
+
+        <div style="margin-top:12px;text-align:center">
+
+          ${btn(
+            "🎧 Compare before & after",
+            "purple",
+            `compareRecordings('${first}','${second}')`,
+            busy() || !state[first] || !state[second]
+          )}
+
+        </div>
+
+      ` : `
+
+        <div style="margin-top:12px;text-align:center">
+
+          ${btn(
+            "🎧 Model and my voice",
+            "purple",
+            `compareModel('${side}')`,
+            busy() || !state[first]
+          )}
+
+        </div>
+
+      `}
+
+    </div>
+  `;
+}
+
+function pairWordCard(side) {
+  const item = pairs[pairIndex][side];
+
+  return `
+    <div class="pair-card">
+
+      <div class="pair-picture">
+        ${item.emoji}
+      </div>
+
+      <div class="pair-word">
+        ${item.display}
+      </div>
+
+      <div class="sound-label">
+        ${item.sound}
+      </div>
+
+      <div class="sound-tip">
+        ${item.tip}
+      </div>
+
+      <div class="buttons"
+        style="justify-content:center;margin-top:14px">
+
+        ${btn(
+          "🔊 Listen",
+          side === "a" ? "pink" : "blue",
+          `speakPair('${side}',.9)`,
+          busy()
+        )}
+
+        ${btn(
+          "🐢 Slow",
+          "gray",
+          `speakPair('${side}',.65)`,
+          busy()
+        )}
+
+      </div>
+
+    </div>
+  `;
+}
+
+// ========================================
+// PART 2 RENDERING
+// ========================================
+
+function renderPair() {
+  const pair = pairs[pairIndex];
+  const state = pairStates[pairIndex];
+
+  const canFinish =
+    state.quizPassed &&
+    state.aFirst &&
+    state.aSecond &&
+    state.bFirst &&
+    state.bSecond;
+
+  $("content").innerHTML = `
+    <section class="card">
+
+      <div class="word-header">
+
+        <div style="font-size:55px">👯</div>
+
+        <h2 style="font-size:32px;margin:10px 0">
+          Sound Twins!
+        </h2>
+
+        <p style="font-size:21px">
+          ${pair.title}
+        </p>
+
+      </div>
+
+      <section class="step lavender-bg">
+
+        <h2>👂 1. Listen to both words!</h2>
+
+        <div class="pair-grid">
+
+          ${pairWordCard("a")}
+          ${pairWordCard("b")}
+
+        </div>
+
+        <div style="text-align:center;margin-top:18px">
+
+          ${btn(
+            "🎧 Listen to both",
+            "purple",
+            "speakBothWords()",
+            busy()
+          )}
+
+        </div>
+
+      </section>
+
+      ${renderQuiz()}
+
+      <section class="step pink-bg">
+
+        <h2>🎤 3. Your turn!</h2>
+
+        <p>Say each word and record your voice.</p>
+
+        ${pairRecordCard("a")}
+        ${pairRecordCard("b")}
+
+        <div style="text-align:center;margin-top:16px">
+
+          ${btn(
+            "🎧 Hear my two words",
+            "purple",
+            "compareRecordings('aFirst','bFirst')",
+            busy() || !state.aFirst || !state.bFirst
+          )}
+
+        </div>
+
+      </section>
+
+      <section class="step mint-bg">
+
+        <h2>💡 4. Sound detective!</h2>
+
+        <p>Can you hear the difference?</p>
+
+        <div class="hint">
+
+          <strong>👄 Mouth tip</strong>
+
+          <div>${pair.hint}</div>
+
+          <div style="margin-top:12px">
+
+            ${btn(
+              "🔊 Hear the tip",
+              "gray",
+              "speakHint()",
+              busy()
+            )}
+
+          </div>
+
+        </div>
+
+        ${checkList()}
+
+      </section>
+
+      <section class="step yellow-bg">
+
+        <h2>💪 5. Try again!</h2>
+
+        <p>Make the two sounds different!</p>
+
+        ${pairRecordCard("a", true)}
+        ${pairRecordCard("b", true)}
+
+        <div style="text-align:center;margin-top:16px">
+
+          ${btn(
+            "🎧 Hear my two new words",
+            "purple",
+            "compareRecordings('aSecond','bSecond')",
+            busy() || !state.aSecond || !state.bSecond
+          )}
+
+        </div>
+
+      </section>
+
+      <section class="step mint-bg">
+
+        <h2>⭐ 6. I can hear the difference!</h2>
+
+        <p>Finish the listening game and both recordings.</p>
+
+        ${btn(
+          "😊 I did it!",
+          "mint",
+          "completePair()",
+          busy() || !canFinish || state.completed
+        )}
+
+        ${reward()}
+
+      </section>
+
+      ${navigation()}
+
+    </section>
+  `;
+}
+
+// ========================================
+// COMPLETION AND REWARDS
+// ========================================
+
+function completeWord() {
+  if (busy()) return;
+
+  const state = wordStates[wordIndex];
+
+  if (
+    !state.first ||
+    !state.second ||
+    state.completed
+  ) return;
+
+  state.completed = true;
+
+  render();
+  celebrate();
+  speak("Great job! You did it!", .9);
+}
+
+function completePair() {
+  if (busy()) return;
+
+  const state = pairStates[pairIndex];
+
+  if (
+    !state.quizPassed ||
+    !state.aFirst ||
+    !state.aSecond ||
+    !state.bFirst ||
+    !state.bSecond ||
+    state.completed
+  ) return;
+
+  state.completed = true;
+
+  render();
+  celebrate();
+
+  speak(
+    "Amazing! You are a sound detective!",
+    .88
+  );
+}
+
+function celebrate() {
+  const symbols = ["⭐", "✨", "💖", "🌈"];
+
+  for (let i = 0; i < 26; i++) {
+    const piece = document.createElement("div");
+
+    piece.className = "confetti";
+
+    piece.textContent =
+      symbols[Math.floor(Math.random() * symbols.length)];
+
+    piece.style.left = Math.random() * 100 + "vw";
+
+    piece.style.fontSize =
+      18 + Math.random() * 18 + "px";
+
+    piece.style.animationDelay =
+      Math.random() * .6 + "s";
+
+    document.body.appendChild(piece);
+
+    setTimeout(() => piece.remove(), 2800);
+  }
+}
+
+// ========================================
+// PROGRESS AND NAVIGATION
+// ========================================
+
+function renderProgress() {
+  let count, total, position;
+
+  if (part === 1) {
+    count = wordStates.filter(s => s.completed).length;
+    total = words.length;
+    position = wordIndex + 1;
+
+    $("progressText").textContent =
+      `Word ${position} of ${total}`;
+
+  } else {
+    const list = visiblePairs();
+
+    count = list.filter(
+      p => pairStates[p.index].completed
+    ).length;
+
+    total = list.length;
+
+    position =
+      list.findIndex(p => p.index === pairIndex) + 1;
+
+    $("progressText").textContent =
+      `Sound pair ${position} of ${total}`;
+  }
+
+  $("starCount").textContent =
+    `⭐ ${count} / ${total}`;
+
+  $("progressFill").style.width =
+    count / total * 100 + "%";
+}
+
+function renderMenu() {
+  $("menu").innerHTML = "";
+
+  const items = part === 1
+    ? words.map((w, i) => ({
+        index: i,
+        emoji: w.emoji,
+        label: w.word,
+        completed: wordStates[i].completed
+      }))
+    : visiblePairs().map(p => ({
+        index: p.index,
+        emoji: p.b.emoji,
+        label: p.title,
+        completed: pairStates[p.index].completed
+      }));
+
+  items.forEach(item => {
+    const button = document.createElement("button");
+
+    button.className = "menu-button";
+    button.textContent = item.emoji;
+    button.title = item.label;
+
+    button.setAttribute("aria-label", item.label);
+
+    const activeIndex = part === 1
+      ? wordIndex
+      : pairIndex;
+
+    if (item.index === activeIndex) {
+      button.classList.add("active");
+    }
+
+    if (item.completed) {
+      button.classList.add("done");
+    }
+
+    button.disabled = busy();
+
+    button.onclick = () => {
+      if (busy()) return;
+
+      stopPlayback();
+      clearError();
+
+      finished = false;
+
+      if (part === 1) {
+        wordIndex = item.index;
+      } else {
+        pairIndex = item.index;
+      }
+
+      render();
+      scrollTop();
+    };
+
+    $("menu").appendChild(button);
+  });
+}
+
+function switchPart(number) {
+  if (busy()) return;
+
+  stopPlayback();
+  clearError();
+
+  part = number;
+  finished = false;
+
+  render();
+  scrollTop();
+}
+
+function toggleAdultPairs(checked) {
+  if (busy()) {
+    $("adultPairs").checked = allowAdult;
+    return;
+  }
+
+  stopPlayback();
+
+  allowAdult = checked;
+
+  if (checked) {
+    pairIndex = 0;
+  } else if (pairs[pairIndex].adult) {
+    pairIndex = 2;
+  }
+
+  finished = false;
+
+  render();
+}
+
+function goPrevious() {
+  if (busy()) return;
+
+  stopPlayback();
+  clearError();
+
+  if (part === 1) {
+    wordIndex = Math.max(0, wordIndex - 1);
+
+  } else {
+    const list = visiblePairs();
+
+    const position = list.findIndex(
+      p => p.index === pairIndex
+    );
+
+    if (position > 0) {
+      pairIndex = list[position - 1].index;
+    }
+  }
+
+  render();
+  scrollTop();
+}
+
+function goNext() {
+  if (busy()) return;
+
+  stopPlayback();
+  clearError();
+
+  if (part === 1) {
+    if (wordIndex < words.length - 1) {
+      wordIndex++;
+    } else {
+      finished = true;
+    }
+
+  } else {
+    const list = visiblePairs();
+
+    const position = list.findIndex(
+      p => p.index === pairIndex
+    );
+
+    if (position < list.length - 1) {
+      pairIndex = list[position + 1].index;
+    } else {
+      finished = true;
+    }
+  }
+
+  render();
+  scrollTop();
+
+  if (finished) {
+    speak("Wonderful practice!", .85);
+  }
+}
+
+function scrollTop() {
+  window.scrollTo({
+    top: 0,
+    behavior: "smooth"
+  });
+}
+
+// ========================================
+// FINISH PAGE
+// ========================================
+
+function renderFinish() {
+  const items = part === 1
+    ? words.map((w, i) => ({
+        label: w.word,
+        emoji: w.emoji,
+        done: wordStates[i].completed
+      }))
+    : visiblePairs().map(p => ({
+        label: p.a.word + " / " + p.b.word,
+        emoji: p.b.emoji,
+        done: pairStates[p.index].completed
+      }));
+
+  const count = items.filter(i => i.done).length;
+
+  $("content").innerHTML = `
+    <section class="card finish-card">
+
+      <div class="trophy">🏆</div>
+
+      <h2>
+        ${part === 1
+          ? "Pronunciation Superstar!"
+          : "Sound Detective!"}
+      </h2>
+
+      <p style="font-size:24px">
+        ⭐ ${count} / ${items.length} stars
+      </p>
+
+      <p>You listened, practiced, and tried again!</p>
+
+      <div class="finish-grid">
+
+        ${items.map(item => `
+          <div class="finish-item">
+
+            <span>${item.emoji}</span>
+
+            ${item.label}
+
+            ${item.done ? "⭐" : ""}
+
+          </div>
+        `).join("")}
+
+      </div>
+
+      <div class="buttons"
+        style="justify-content:center">
+
+        ${btn(
+          "🎙️ Keep practicing",
+          "purple",
+          "returnToPractice()"
+        )}
+
+        ${btn(
+          part === 1
+            ? "👯 Go to Part 2"
+            : "🌈 Go to Part 1",
+          "mint",
+          `switchPart(${part === 1 ? 2 : 1})`
+        )}
+
+      </div>
+
+    </section>
+  `;
+}
+
+function returnToPractice() {
+  if (busy()) return;
+
+  stopPlayback();
+
+  finished = false;
+
+  if (part === 1) {
+    const index = wordStates.findIndex(
+      s => !s.completed
+    );
+
+    wordIndex = index < 0 ? 0 : index;
+
+  } else {
+    const list = visiblePairs();
+
+    const item = list.find(
+      p => !pairStates[p.index].completed
+    );
+
+    pairIndex = item
+      ? item.index
+      : list[0].index;
+  }
+
+  render();
+  scrollTop();
+}
+
+// ========================================
+// RESET
+// ========================================
+
+function resetAll() {
+  if (busy()) return;
+
+  if (!confirm("Clear all recordings and stars?")) {
+    return;
+  }
+
+  stopPlayback();
+
+  wordStates.forEach(state => {
+    ["first", "second"].forEach(key => {
+      if (state[key]) {
+        URL.revokeObjectURL(state[key]);
+      }
+    });
+  });
+
+  pairStates.forEach(state => {
+    [
+      "aFirst", "aSecond",
+      "bFirst", "bSecond"
+    ].forEach(key => {
+      if (state[key]) {
+        URL.revokeObjectURL(state[key]);
+      }
+    });
+  });
+
+  wordStates = makeWordState();
+  pairStates = makePairState();
+
+  part = 1;
+  wordIndex = 0;
+  pairIndex = allowAdult ? 0 : 2;
+  finished = false;
+
+  clearError();
+  render();
+  scrollTop();
+}
+
+// ========================================
+// MAIN RENDER
+// ========================================
+
+function render() {
+  $("tabWords").classList.toggle(
+    "active", part === 1
+  );
+
+  $("tabPairs").classList.toggle(
+    "active", part === 2
+  );
+
+  $("tabWords").disabled = busy();
+  $("tabPairs").disabled = busy();
+  $("adultPairs").disabled = busy();
+
+  renderProgress();
+  renderMenu();
+
+  if (finished) {
+    renderFinish();
+  } else if (part === 1) {
+    renderWord();
+  } else {
+    renderPair();
+  }
+}
+
+window.addEventListener("pagehide", () => {
+  stopPlayback();
+  clearTimers();
+  releaseMicrophone();
+});
+
+render();
+
+</script>
+
+</body>
+</html>
